@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 using Explorer.BuildingBlocks.Infrastructure.Database;
 using Explorer.Tours.API.Public.Administration;
 using Explorer.Tours.Core.Domain.RepositoryInterfaces;
@@ -8,6 +9,17 @@ using Explorer.Tours.Infrastructure.Database.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+=======
+using Explorer.BuildingBlocks.Core.UseCases;
+using Explorer.BuildingBlocks.Infrastructure.Database;
+using Explorer.Tours.API.Public.Administration;
+using Explorer.Tours.Core.Domain;
+using Explorer.Tours.Core.Mappers;
+using Explorer.Tours.Core.UseCases.Administration;
+using Explorer.Tours.Infrastructure.Database;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+>>>>>>> 2c18ecfa93063805b5c6c84914721e94f068a405
 
 namespace Explorer.Tours.Infrastructure;
 
@@ -29,6 +41,7 @@ public static class ToursStartup
 
     private static void SetupInfrastructure(IServiceCollection services)
     {
+<<<<<<< HEAD
         services.AddScoped<IEquipmentRepository, EquipmentDbRepository>();
 
         var dataSourceBuilder = new NpgsqlDataSourceBuilder(DbConnectionStringBuilder.Build("tours"));
@@ -39,3 +52,12 @@ public static class ToursStartup
                 x => x.MigrationsHistoryTable("__EFMigrationsHistory", "tours")));
     }
 }
+=======
+        services.AddScoped(typeof(ICrudRepository<Equipment>), typeof(CrudDatabaseRepository<Equipment, ToursContext>));
+
+        services.AddDbContext<ToursContext>(opt =>
+            opt.UseNpgsql(DbConnectionStringBuilder.Build("tours"),
+                x => x.MigrationsHistoryTable("__EFMigrationsHistory", "tours")));
+    }
+}
+>>>>>>> 2c18ecfa93063805b5c6c84914721e94f068a405

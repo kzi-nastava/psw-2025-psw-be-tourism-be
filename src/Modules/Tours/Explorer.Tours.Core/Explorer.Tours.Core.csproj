@@ -10,4 +10,11 @@
     <ProjectReference Include="..\Explorer.Tours.API\Explorer.Tours.API.csproj" />
   </ItemGroup>
 
+<<<<<<< HEAD
+=======
+  <ItemGroup>
+    <Folder Include="Domain\RepositoryInterfaces\" />
+  </ItemGroup>
+
+>>>>>>> 2c18ecfa93063805b5c6c84914721e94f068a405
 </Project>

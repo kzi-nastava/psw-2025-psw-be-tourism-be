@@ -11,4 +11,11 @@
     <ProjectReference Include="..\Explorer.Tours.Core\Explorer.Tours.Core.csproj" />
   </ItemGroup>
 
+<<<<<<< HEAD
+=======
+  <ItemGroup>
+    <Folder Include="Database\Repositories\" />
+  </ItemGroup>
+
+>>>>>>> 2c18ecfa93063805b5c6c84914721e94f068a405
 </Project>
