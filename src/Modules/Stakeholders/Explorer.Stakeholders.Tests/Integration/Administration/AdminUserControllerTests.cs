@@ -19,11 +19,12 @@ public class AdminUserControllerTests : BaseStakeholdersIntegrationTest
     {
         using var scope = Factory.Services.CreateScope();
         var controller = CreateController(scope);
+        var uinqueUsername = "someAuthor_" + Guid.NewGuid();
         var dto = new AccountRegistrationDto
         {
-            Username = "new_author",
+            Username = uinqueUsername,
             Password = "Password123!",
-            Email = "new_author@example.com",
+            Email = "some_email@gmail.com",
             Role = "Author",
             Name = "Test",
             Surname = "Author"
@@ -34,7 +35,7 @@ public class AdminUserControllerTests : BaseStakeholdersIntegrationTest
         result.ShouldBeOfType<OkObjectResult>();
 
         var dbContext = scope.ServiceProvider.GetRequiredService<StakeholdersContext>();
-        var user = dbContext.Users.FirstOrDefault(u => u.Username == "new_author");
+        var user = dbContext.Users.FirstOrDefault(u => u.Username == uinqueUsername);
         user.ShouldNotBeNull();
         user.Role.ShouldBe(UserRole.Author);
         user.IsActive.ShouldBeTrue();
@@ -47,14 +48,15 @@ public class AdminUserControllerTests : BaseStakeholdersIntegrationTest
         var controller = CreateController(scope);
         var dbContext = scope.ServiceProvider.GetRequiredService<StakeholdersContext>();
 
-        var testUser = new User("block_test", "Password!", "block@test.com", UserRole.Author, true);
+        var uinqueUsername = "someAuthor_" + Guid.NewGuid();
+        var testUser = new User(uinqueUsername, "Password123!", "false@test.com", UserRole.Author, true);
         dbContext.Users.Add(testUser);
         dbContext.SaveChanges();
 
-        var result = controller.BlockUser("block_test");
+        var result = controller.BlockUser(uinqueUsername);
 
         result.ShouldBeOfType<OkObjectResult>();
-        var user = dbContext.Users.First(u => u.Username == "block_test");
+        var user = dbContext.Users.First(u => u.Username == uinqueUsername);
         user.IsActive.ShouldBeFalse();
     }
 
@@ -66,16 +68,17 @@ public class AdminUserControllerTests : BaseStakeholdersIntegrationTest
         var dbContext = scope.ServiceProvider.GetRequiredService<StakeholdersContext>();
 
         // Insert inactive user with negative ID
-        var testUser = new User("unblock_test", "Password!", "unblock@test.com", UserRole.Author, false);
+        var uinqueUsername = "someAuthor_" + Guid.NewGuid();
+        var testUser = new User(uinqueUsername, "Password123!", "true@test.com", UserRole.Author, false);
         dbContext.Users.Add(testUser);
         dbContext.SaveChanges();
 
         // Act
-        var result = controller.UnblockUser("unblock_test");
+        var result = controller.UnblockUser(uinqueUsername);
 
         // Assert
         result.ShouldBeOfType<OkObjectResult>();
-        var user = dbContext.Users.First(u => u.Username == "unblock_test");
+        var user = dbContext.Users.First(u => u.Username == uinqueUsername);
         user.IsActive.ShouldBeTrue();
     }
 

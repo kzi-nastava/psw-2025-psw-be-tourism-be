@@ -9,9 +9,9 @@ namespace Explorer.Stakeholders.Core.UseCases;
 public class AdminUserService : IAdminUserService
 {
     private readonly IUserRepository _userRepository;
-    private readonly IPersonRepository _personRepository;
+    private readonly ICrudRepository<Person> _personRepository;
     private readonly IMapper _mapper;
-    public AdminUserService(IUserRepository userRepository, IPersonRepository personRepository, IMapper mapper)
+    public AdminUserService(IUserRepository userRepository, ICrudRepository<Person> personRepository, IMapper mapper)
     {
         _userRepository = userRepository;
         _personRepository = personRepository;

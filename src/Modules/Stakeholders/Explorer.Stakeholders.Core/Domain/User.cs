@@ -1,8 +1,5 @@
 ﻿using Explorer.BuildingBlocks.Core.Domain;
-<<<<<<< HEAD
 using System.Text.RegularExpressions;
-=======
->>>>>>> 2c18ecfa93063805b5c6c84914721e94f068a405
 
 namespace Explorer.Stakeholders.Core.Domain;
 
