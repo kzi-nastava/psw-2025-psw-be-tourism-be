@@ -1,4 +1,5 @@
-﻿using Explorer.Stakeholders.API.Dtos;
+﻿using Explorer.BuildingBlocks.Core.Exceptions;
+using Explorer.Stakeholders.API.Dtos;
 using Explorer.Stakeholders.API.Public;
 using Microsoft.AspNetCore.Mvc;
 
@@ -24,6 +25,29 @@ public class AuthenticationController : ControllerBase
     [HttpPost("login")]
     public ActionResult<AuthenticationTokensDto> Login([FromBody] CredentialsDto credentials)
     {
-        return Ok(_authenticationService.Login(credentials));
+        try
+        {
+            var tokens = _authenticationService.Login(credentials);
+            return Ok(tokens);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(new { message = "Invalid username or password." });
+        }
+    }
+
+    // ✅ NOVI ENDPOINT - Vrati sve korisnike
+    [HttpGet]
+    public ActionResult<IEnumerable<AccountOverviewDto>> GetAllAccounts()
+    {
+        try
+        {
+            var accounts = _authenticationService.GetAccounts();
+            return Ok(accounts);
+        }
+        catch (System.Exception ex)
+        {
+            return StatusCode(500, new { message = "Error retrieving accounts.", error = ex.Message });
+        }
     }
 }
