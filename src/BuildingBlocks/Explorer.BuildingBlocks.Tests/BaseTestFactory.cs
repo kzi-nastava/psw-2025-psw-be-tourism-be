@@ -13,10 +13,13 @@ public abstract class BaseTestFactory<TDbContext> : WebApplicationFactory<Progra
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        // Set flag so the system knows se are running tests
+        Environment.SetEnvironmentVariable("RUNNING_TESTS", "true");
+
         builder.ConfigureServices(services =>
         {
             using var scope = BuildServiceProvider(services).CreateScope();
-            var scopedServices = scope.ServiceProvider;  
+            var scopedServices = scope.ServiceProvider;
             var db = scopedServices.GetRequiredService<TDbContext>();
             var logger = scopedServices.GetRequiredService<ILogger<BaseTestFactory<TDbContext>>>();
 
@@ -29,7 +32,9 @@ public abstract class BaseTestFactory<TDbContext> : WebApplicationFactory<Progra
     {
         try
         {
+            
             context.Database.EnsureCreated();
+            
             var databaseCreator = context.Database.GetService<IRelationalDatabaseCreator>();
             databaseCreator.CreateTables();
         }
@@ -38,8 +43,8 @@ public abstract class BaseTestFactory<TDbContext> : WebApplicationFactory<Progra
             // CreateTables throws an exception if the schema already exists. This is a workaround for multiple dbcontexts.
         }
 
-        try
-        {
+            try
+            {
             var scriptFiles = Directory.GetFiles(scriptFolder);
             Array.Sort(scriptFiles);
             var script = string.Join('\n', scriptFiles.Select(File.ReadAllText));
