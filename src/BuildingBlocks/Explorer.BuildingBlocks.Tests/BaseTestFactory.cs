@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Hosting;
+﻿using Explorer.API;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Explorer.API;
 
 namespace Explorer.BuildingBlocks.Tests;
 
@@ -16,12 +16,14 @@ public abstract class BaseTestFactory<TDbContext> : WebApplicationFactory<Progra
         builder.ConfigureServices(services =>
         {
             using var scope = BuildServiceProvider(services).CreateScope();
-            var scopedServices = scope.ServiceProvider;  
+            var scopedServices = scope.ServiceProvider;
             var db = scopedServices.GetRequiredService<TDbContext>();
             var logger = scopedServices.GetRequiredService<ILogger<BaseTestFactory<TDbContext>>>();
 
-            var path = Path.Combine(".", "..", "..", "..", "TestData");
+            // Resolve TestData relative to the test project's output directory so it works regardless of content root
+            var path = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "TestData"));
             InitializeDatabase(db, path, logger);
+            SeedAdditionalDatabases(scopedServices, path, logger);
         });
     }
 
@@ -29,6 +31,12 @@ public abstract class BaseTestFactory<TDbContext> : WebApplicationFactory<Progra
     {
         try
         {
+            var defaultSchema = context.Model.GetDefaultSchema();
+            if (!string.IsNullOrWhiteSpace(defaultSchema))
+            {
+                context.Database.ExecuteSqlRaw($"CREATE SCHEMA IF NOT EXISTS \"{defaultSchema}\";");
+            }
+
             context.Database.EnsureCreated();
             var databaseCreator = context.Database.GetService<IRelationalDatabaseCreator>();
             databaseCreator.CreateTables();
@@ -57,6 +65,10 @@ public abstract class BaseTestFactory<TDbContext> : WebApplicationFactory<Progra
     }
 
     protected abstract IServiceCollection ReplaceNeededDbContexts(IServiceCollection services);
+
+    protected virtual void SeedAdditionalDatabases(IServiceProvider services, string scriptFolder, ILogger logger)
+    {
+    }
 
     protected static Action<DbContextOptionsBuilder> SetupTestContext()
     {

@@ -11,12 +11,14 @@ public class AuthenticationService : IAuthenticationService
     private readonly ITokenGenerator _tokenGenerator;
     private readonly IUserRepository _userRepository;
     private readonly IPersonRepository _personRepository;
+    private readonly IUserProfileRepository _userProfileRepository;
 
-    public AuthenticationService(IUserRepository userRepository, IPersonRepository personRepository, ITokenGenerator tokenGenerator)
+    public AuthenticationService(IUserRepository userRepository, IPersonRepository personRepository, ITokenGenerator tokenGenerator, IUserProfileRepository userProfileRepository)
     {
         _tokenGenerator = tokenGenerator;
         _userRepository = userRepository;
         _personRepository = personRepository;
+        _userProfileRepository = userProfileRepository;
     }
 
     public AuthenticationTokensDto Login(CredentialsDto credentials)
@@ -41,11 +43,12 @@ public class AuthenticationService : IAuthenticationService
 
     public AuthenticationTokensDto RegisterTourist(AccountRegistrationDto account)
     {
-        if(_userRepository.Exists(account.Username))
+        if (_userRepository.Exists(account.Username))
             throw new EntityValidationException("Provided username already exists.");
 
         var user = _userRepository.Create(new User(account.Username, account.Password, UserRole.Tourist, true));
         var person = _personRepository.Create(new Person(user.Id, account.Name, account.Surname, account.Email));
+        _userProfileRepository.Create(new UserProfile(user.Id, account.Name, account.Surname, "", "", ""));
 
         return _tokenGenerator.GenerateAccessToken(user, person.Id);
     }
