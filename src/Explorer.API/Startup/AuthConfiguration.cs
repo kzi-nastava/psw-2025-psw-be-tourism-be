@@ -43,6 +43,18 @@ public static class AuthConfiguration
                         }
 
                         return Task.CompletedTask;
+                    },
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+                        var path = context.HttpContext.Request.Path;
+                        
+                        if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
                     }
                 };
             });
@@ -55,6 +67,24 @@ public static class AuthConfiguration
             options.AddPolicy("administratorPolicy", policy => policy.RequireRole("administrator"));
             options.AddPolicy("authorPolicy", policy => policy.RequireRole("author"));
             options.AddPolicy("touristPolicy", policy => policy.RequireRole("tourist"));
+
+            // Policy za autore I administratore
+            options.AddPolicy("authorAdminPolicy", policy =>
+            {
+                policy.RequireRole("author", "administrator");
+            });
+
+            options.AddPolicy("touristAuthorPolicy", policy =>
+            {
+                policy.RequireRole("tourist", "author");
+            });
+
+            options.AddPolicy("personPolicy", policy => policy.RequireRole("author", "tourist"));
+
+            options.AddPolicy("user", policy =>
+                policy.RequireAuthenticatedUser());
+            //options.AddPolicy("shoppingCartPolicy", policy => policy.RequireRole("tourist"));
         });
     }
+
 }

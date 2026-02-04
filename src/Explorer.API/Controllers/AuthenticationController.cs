@@ -1,4 +1,5 @@
-﻿using Explorer.Stakeholders.API.Dtos;
+﻿using Explorer.BuildingBlocks.Core.Exceptions;
+using Explorer.Stakeholders.API.Dtos;
 using Explorer.Stakeholders.API.Public;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,12 +19,42 @@ public class AuthenticationController : ControllerBase
     [HttpPost]
     public ActionResult<AuthenticationTokensDto> RegisterTourist([FromBody] AccountRegistrationDto account)
     {
-        return Ok(_authenticationService.RegisterTourist(account));
+        try
+        {
+            var authTokens = _authenticationService.RegisterTourist(account);
+            return Ok(authTokens);
+        }
+        catch (EntityValidationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
     }
 
     [HttpPost("login")]
     public ActionResult<AuthenticationTokensDto> Login([FromBody] CredentialsDto credentials)
     {
-        return Ok(_authenticationService.Login(credentials));
+        try
+        {
+            var tokens = _authenticationService.Login(credentials);
+            return Ok(tokens);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(new { message = "Invalid username or password." });
+        }
+    }
+
+    [HttpGet]
+    public ActionResult<IEnumerable<AccountOverviewDto>> GetAllAccounts()
+    {
+        try
+        {
+            var accounts = _authenticationService.GetAccounts();
+            return Ok(accounts);
+        }
+        catch (System.Exception ex)
+        {
+            return StatusCode(500, new { message = "Error retrieving accounts.", error = ex.Message });
+        }
     }
 }
