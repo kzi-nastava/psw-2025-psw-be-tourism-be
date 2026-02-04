@@ -1,5 +1,4 @@
 ﻿using Explorer.BuildingBlocks.Core.Exceptions;
-using Explorer.BuildingBlocks.Core.UseCases;
 using Explorer.Stakeholders.API.Dtos;
 using Explorer.Stakeholders.API.Public;
 using Explorer.Stakeholders.Core.Domain;
@@ -11,9 +10,9 @@ public class AuthenticationService : IAuthenticationService
 {
     private readonly ITokenGenerator _tokenGenerator;
     private readonly IUserRepository _userRepository;
-    private readonly ICrudRepository<Person> _personRepository;
+    private readonly IPersonRepository _personRepository;
 
-    public AuthenticationService(IUserRepository userRepository, ICrudRepository<Person> personRepository, ITokenGenerator tokenGenerator)
+    public AuthenticationService(IUserRepository userRepository, IPersonRepository personRepository, ITokenGenerator tokenGenerator)
     {
         _tokenGenerator = tokenGenerator;
         _userRepository = userRepository;
@@ -46,6 +45,28 @@ public class AuthenticationService : IAuthenticationService
             throw new EntityValidationException("Provided username already exists.");
 
         var user = _userRepository.Create(new User(account.Username, account.Password, UserRole.Tourist, true));
+        var person = _personRepository.Create(new Person(user.Id, account.Name, account.Surname, account.Email));
+
+        return _tokenGenerator.GenerateAccessToken(user, person.Id);
+    }
+
+    public AuthenticationTokensDto RegisterAdmin(AccountRegistrationDto account)
+    {
+        if (_userRepository.Exists(account.Username))
+            throw new EntityValidationException("Provided username already exists.");
+
+        var user = _userRepository.Create(new User(account.Username, account.Password, UserRole.Administrator, true));
+        var person = _personRepository.Create(new Person(user.Id, account.Name, account.Surname, account.Email));
+
+        return _tokenGenerator.GenerateAccessToken(user, person.Id);
+    }
+
+    public AuthenticationTokensDto RegisterAuthor(AccountRegistrationDto account)
+    {
+        if (_userRepository.Exists(account.Username))
+            throw new EntityValidationException("Provided username already exists.");
+
+        var user = _userRepository.Create(new User(account.Username, account.Password, UserRole.Author, true));
         var person = _personRepository.Create(new Person(user.Id, account.Name, account.Surname, account.Email));
 
         return _tokenGenerator.GenerateAccessToken(user, person.Id);
