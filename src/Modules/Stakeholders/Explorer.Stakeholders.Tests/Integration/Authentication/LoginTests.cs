@@ -1,10 +1,10 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+﻿using Explorer.API.Controllers;
+using Explorer.Stakeholders.API.Dtos;
+using Explorer.Stakeholders.API.Public;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
-using Explorer.API.Controllers;
-using Explorer.Stakeholders.API.Dtos;
-using Explorer.Stakeholders.API.Public;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace Explorer.Stakeholders.Tests.Integration.Authentication;
 
@@ -41,8 +41,11 @@ public class LoginTests : BaseStakeholdersIntegrationTest
         var controller = CreateController(scope);
         var loginSubmission = new CredentialsDto { Username = "turistaY@gmail.com", Password = "turista1" };
 
-        // Act & Assert
-        Should.Throw<UnauthorizedAccessException>(() => controller.Login(loginSubmission));
+        // Act
+        var result = controller.Login(loginSubmission).Result as UnauthorizedObjectResult;
+
+        // Assert
+        result.ShouldNotBeNull();
     }
 
     [Fact]
@@ -53,8 +56,11 @@ public class LoginTests : BaseStakeholdersIntegrationTest
         var controller = CreateController(scope);
         var loginSubmission = new CredentialsDto { Username = "turista3@gmail.com", Password = "123" };
 
-        // Act & Assert
-        Should.Throw<UnauthorizedAccessException>(() => controller.Login(loginSubmission));
+        // Act
+        var result = controller.Login(loginSubmission).Result as UnauthorizedObjectResult;
+
+        // Assert
+        result.ShouldNotBeNull();
     }
 
     private static AuthenticationController CreateController(IServiceScope scope)
