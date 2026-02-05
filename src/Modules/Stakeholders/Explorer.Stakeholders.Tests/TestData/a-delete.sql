@@ -1,2 +1,12 @@
-﻿DELETE FROM stakeholders."People";
+DELETE FROM stakeholders."Notifications";
+DELETE FROM stakeholders."ProblemMessages";
+DELETE FROM stakeholders."People";
+DELETE FROM stakeholders."TourPreferences";
+DELETE FROM stakeholders."Ratings";
+DELETE FROM stakeholders."UserLocations";
+DELETE FROM stakeholders."Messages";
+DELETE FROM stakeholders."Conversations";
+DELETE FROM stakeholders."Problems";
+DELETE FROM stakeholders."JournalCollaborators";
+DELETE FROM stakeholders."Journals";
 DELETE FROM stakeholders."Users";
