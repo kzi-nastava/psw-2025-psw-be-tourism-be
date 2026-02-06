@@ -39,7 +39,7 @@ public static class AuthConfiguration
                     {
                         if (context.Exception.GetType() == typeof(SecurityTokenExpiredException))
                         {
-                            context.Response.Headers.Add("AuthenticationTokens-Expired", "true");
+                            context.Response.Headers.Append("AuthenticationTokens-Expired", "true");
                         }
 
                         return Task.CompletedTask;
@@ -55,6 +55,10 @@ public static class AuthConfiguration
             options.AddPolicy("administratorPolicy", policy => policy.RequireRole("administrator"));
             options.AddPolicy("authorPolicy", policy => policy.RequireRole("author"));
             options.AddPolicy("touristPolicy", policy => policy.RequireRole("tourist"));
+            options.AddPolicy("meetupPolicy", policy => policy.RequireRole("author", "tourist"));
+            options.AddPolicy("registeredUserPolicy", policy => policy.RequireRole("author", "tourist", "administrator"));
+            options.AddPolicy("reviewAdminPolicy", policy => policy.RequireRole("administrator"));
+            options.AddPolicy("reviewAuthorTouristPolicy", policy => policy.RequireRole("author", "tourist"));
         });
     }
 }

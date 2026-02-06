@@ -1,12 +1,12 @@
-﻿using System.IdentityModel.Tokens.Jwt;
+﻿using Explorer.API.Controllers;
+using Explorer.Stakeholders.API.Dtos;
+using Explorer.Stakeholders.API.Public;
+using Explorer.Stakeholders.Core.Domain;
+using Explorer.Stakeholders.Infrastructure.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
-using Explorer.API.Controllers;
-using Explorer.Stakeholders.API.Dtos;
-using Explorer.Stakeholders.API.Public;
-using Explorer.Stakeholders.Infrastructure.Database;
-using Explorer.Stakeholders.Core.Domain;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace Explorer.Stakeholders.Tests.Integration.Authentication;
 
@@ -55,6 +55,8 @@ public class RegistrationTests : BaseStakeholdersIntegrationTest
 
     private static AuthenticationController CreateController(IServiceScope scope)
     {
-        return new AuthenticationController(scope.ServiceProvider.GetRequiredService<IAuthenticationService>());
+        return new AuthenticationController(
+            scope.ServiceProvider.GetRequiredService<IAuthenticationService>(),
+            scope.ServiceProvider.GetRequiredService<Explorer.Payments.API.Public.IWalletService>());
     }
 }
